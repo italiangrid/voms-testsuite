@@ -258,7 +258,10 @@ See if requesting a too long ac length fails
   [Teardown]  Stop using certificate
 
 See if a target can be added to a proxy
-  [Tags]  remote  legacy
+  [Documentation]  Targets cause server crashes or mis-encodes of the
+  ...  target extension; the target feature is not used by VOMS. See
+  ...  https://github.com/italiangrid/voms-testsuite/issues/15
+  [Tags]  remote  legacy  issue-15
   [Setup]  Use certificate  test0
   ${target}  Run   hostname -f
   ${option}  Set Variable If  ${client_version} == 2  --dont-verify-ac  --dont_verify_ac
