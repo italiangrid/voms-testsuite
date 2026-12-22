@@ -13,28 +13,33 @@ Setup invalid vomsdir
 
 Setup for X509_VOMS_DIR test
   Use certificate   test0
+  Save X509 Voms Dir
   ${x509VomsDir}  Run   mktemp -d /tmp/vomsdir-XXXX
   Set Environment Variable  X509_VOMS_DIR  ${x509VomsDir}
 
 Teardown for X509_VOMS_DIR test
-  Remove Environment Variable  X509_VOMS_DIR
+  Restore X509 Voms Dir
   Stop using certificate
 
 Setup for vomses test   [Arguments]   ${vomsesDir}
+  Save Voms Userconf
+  Remove Environment Variable  VOMS_USERCONF
   Use certificate   test0
   Execute and Check Success  mkdir -p ${vomsesDir}
-  Execute and Check Success   cp -a /etc/vomses ${vomsesDir}
+  Execute and Check Success   cp -a ${vomses_source} ${vomsesDir}
 
 Teardown for vomses test   [Arguments]   ${vomsesDir}
   Execute and Check Success  rm -rf ${vomsesDir}
+  Restore Voms Userconf
   Stop using certificate
 
 Setup for X509_CERT_DIR test   [Arguments]   ${x509CertDir}
   Use certificate   test0
+  Save X509 Cert Dir
   Set Environment Variable  X509_CERT_DIR  ${x509CertDir}
 
 Teardown for X509_CERT_DIR test
-  Remove Environment Variable  X509_CERT_DIR
+  Restore X509 Cert Dir
   Stop using certificate
 
 Setup for empty certdir test
@@ -60,11 +65,12 @@ voms-proxy-init --vomsdir fails with non-existent vomsdir
 voms-proxy-init with non-existent vomsdir does not verify AC signature
   [Tags]  remote   cpp-clients
   [Setup]   Run Keywords   Use certificate   test0
+  ...       AND            Save X509 Voms Dir
   ...       AND            Set Environment Variable  X509_VOMS_DIR   /unlikely/path
   ${output}   Create proxy failure   -voms ${vo1}
   Should Contain   ${output}    Cannot verify AC signature!
   [Teardown]   Run Keywords   Stop using certificate
-  ...          AND            Remove Environment Variable  X509_VOMS_DIR
+  ...          AND            Restore X509 Voms Dir
 
 voms-proxy-init --vomsdir overrides standard vomsdir
   [Tags]  remote   java-clients
@@ -73,8 +79,7 @@ voms-proxy-init --vomsdir overrides standard vomsdir
   ${tmpVomsDir}   Get Environment Variable   __VOMS_CUSTOM_VOMSDIR__
   ${output}   Create proxy failure   -voms ${vo1} -vomsdir ${tmpVomsDir}
   Should Contain   ${output}   LSC validation failed: LSC file matching VOMS attributes not found in store.
-  Remove Environment Variable   __VOMS_CUSTOM_VOMSDIR__
-  [Teardown]   Stop using certificate
+  [Teardown]   Run Keywords   Remove Environment Variable  __VOMS_CUSTOM_VOMSDIR__  AND  Stop using certificate
 
 voms-proxy-init --certdir fails nicely with non-existent directory
   [Tags]  remote  legacy
@@ -132,31 +137,32 @@ See if voms-proxy-info honors X509_USER_PROXY
   ${proxyFile}  Get proxy path
   ${tmpFile}  Run  mktemp /tmp/voms-testXXX
   Execute and Check Success  mv ${proxyFile} ${tmpFile} 
-  Set environment variable  X509_USER_PROXY  ${tmpfile}
+  Set environment variable  X509_USER_PROXY  ${tmpFile}
   ${output}  Get proxy info
   Should Not Contain  ${output}  Proxy not found
-  Remove environment variable  X509_USER_PROXY
-  [Teardown]  Stop using certificate
+  [Teardown]  Run Keywords  Remove Environment Variable  X509_USER_PROXY  AND  Stop using certificate
 
 See if voms-proxy-init honors X509_USER_PROXY
   [Tags]  voms-proxy-init  legacy
   [Documentation]  Command voms-proxy-init must save file to the path pointed to by the env variable X509_USER_PROXY when this is set.
   [Setup]  Use certificate  test0
   ${tmpFile}  Run  mktemp /tmp/voms-testXXX
-  Set environment variable  X509_USER_PROXY  ${tmpfile}
+  Set environment variable  X509_USER_PROXY  ${tmpFile}
   Create voms proxy
-  File Should Exist  ${tmpfile} 
-  Remove environment variable  X509_USER_PROXY
-  [Teardown]  Stop using certificate
+  File Should Exist  ${tmpFile} 
+  [Teardown]  Run Keywords  Remove Environment Variable  X509_USER_PROXY  AND  Stop using certificate
 
 See if voms-proxy-init --vomses fails correctly when given a wrong location
   [Tags]  remote  legacy
-  [Setup]  Use certificate  test0
+  [Setup]  Run Keywords   Save Voms Userconf
+  ...          AND        Remove Environment Variable  VOMS_USERCONF
+  ...          AND        Use certificate  test0
   Should Not Exist  /unlikely/path
   ${output}  Create proxy failure  --voms ${vo1} --vomses /unlikely/path
   ${expected}=  Set Variable If  ${client_version} == 2  Cannot find file or dir: /unlikely/path  No valid VOMSES information found locally while looking in: [/unlikely/path]
   Should contain  ${output}   ${expected}
-  [Teardown]  Stop using certificate
+  [Teardown]  Run Keywords   Restore Voms Userconf
+  ...          AND           Stop using certificate
 
 See if voms-proxy-init --certdir works
   [Tags]  legacy

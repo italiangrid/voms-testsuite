@@ -3,6 +3,7 @@
 ${certsDir}   /usercerts
 ${privateKeyPassword}   pass
 ${customVomsdir}   /home/test/vomsdir
+${vomses_source}   /etc/vomses
 
 ${vo1}   vo.0
 ${vo2}   vo.1

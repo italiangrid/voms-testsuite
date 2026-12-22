@@ -369,30 +369,33 @@ See if voms-proxy-init works using a 600 userkey
 voms-proxy-init fails validation for malformed LSC
   [Tags]  voms-api-java-issue-47
   [Setup]  Run Keywords   Use certificate   test0
+  ...      AND            Save X509 Voms Dir
   ...      AND            Set Environment Variable  X509_VOMS_DIR   ${customVomsdir}
   ...      AND            Modify LSC file with malformed DN   ${vo1}
   ${output}   Create proxy failure  --voms ${vo1}
   ${expected}  Set Variable If  ${client_version} == 2  Unable to match certificate chain against file  Malformed LSC file
   Should Contain  ${output}  ${expected}
   [Teardown]  Run Keywords   Stop using certificate
-  ...         AND            Remove Environment Variable  X509_VOMS_DIR
+  ...         AND            Restore X509 Voms Dir
   ...         AND            Restore LSC file with malformed DN   ${vo1}
 
 voms-proxy-init fails validation for malformed LSC when multiple VOs are requested
   [Tags]  voms-api-java-issue-47   multi-vo
   [Setup]  Run Keywords   Use certificate   test0
+  ...      AND            Save X509 Voms Dir
   ...      AND            Set Environment Variable  X509_VOMS_DIR   ${customVomsdir}
   ...      AND            Modify LSC file with malformed DN   ${vo1}
   ${output}   Create proxy failure  --voms ${vo1} --voms ${vo2}
   ${expected}  Set Variable If  ${client_version} == 2  Unable to match certificate chain against file  Malformed LSC file
   Should Contain  ${output}  ${expected}
   [Teardown]  Run Keywords   Stop using certificate
-  ...         AND            Remove Environment Variable  X509_VOMS_DIR
+  ...         AND            Restore X509 Voms Dir
   ...         AND            Restore LSC file with malformed DN   ${vo1}
 
 voms-proxy-init --dont_verify_ac succeeds with malformed LSC
   [Tags]   legacy
   [Setup]  Run Keywords   Use certificate   test0
+  ...      AND            Save X509 Voms Dir
   ...      AND            Set Environment Variable  X509_VOMS_DIR   ${customVomsdir}
   ...      AND            Modify LSC file with malformed DN   ${vo1}
   ${option}  Set Variable If  ${client_version} == 2  --dont-verify-ac  --dont_verify_ac
@@ -400,19 +403,20 @@ voms-proxy-init --dont_verify_ac succeeds with malformed LSC
   ${output}  Get proxy info   -all
   Should Contain  ${output}  ${vo1}
   [Teardown]  Run Keywords   Stop using certificate
-  ...         AND            Remove Environment Variable  X509_VOMS_DIR
+  ...         AND            Restore X509 Voms Dir
   ...         AND            Restore LSC file with malformed DN   ${vo1}
 
 voms-proxy-init succeeds when the requested VO has not a malformed LSC
   [Tags]  voms-api-java-issue-47
   [Setup]  Run Keywords   Use certificate   test0
+  ...      AND            Save X509 Voms Dir
   ...      AND            Set Environment Variable  X509_VOMS_DIR   ${customVomsdir}
   ...      AND            Modify LSC file with malformed DN   ${vo2}
   Create proxy  --voms ${vo1}
   ${output}  Get proxy info   -all
   Should Contain  ${output}  ${vo1}
   [Teardown]  Run Keywords   Stop using certificate
-  ...         AND            Remove Environment Variable  X509_VOMS_DIR
+  ...         AND            Restore X509 Voms Dir
   ...         AND            Restore LSC file with malformed DN   ${vo2}
 
 voms-proxy-init succeeds with an EC user certificate signed by an RSA CA certificate

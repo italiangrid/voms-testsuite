@@ -5,6 +5,14 @@ Library   Collections
 Library   VOMSLibrary
 Resource   variables.robot
 
+*** Variables ***
+
+# Saved values for the Save/Restore keywords below. The defaults guarantee
+# the Restore keywords work even when the matching Save never ran.
+${X509_VOMS_DIR_SAVED}    ${EMPTY}
+${X509_CERT_DIR_SAVED}    ${EMPTY}
+${VOMS_USERCONF_SAVED}    ${EMPTY}
+
 *** Keywords ***
 
 Execute and Check Success   [Arguments]   ${cmd}
@@ -212,4 +220,43 @@ Myproxy destroy  [Arguments]   @{params}
   ${options}=  Get options list   @{params}
   ${output}  Execute and Check Success   myproxy-destroy -s ${myproxy_server} ${options}
   RETURN  ${output}
+
+# Save/restore pairs for environment variables that tests override: the
+# setup saves the incoming value, the teardown restores it (or removes the
+# variable when it was not set to begin with). Tests must call Save before
+# overriding the variable; CI behaviour is unchanged because the variables
+# are not set there (saved value empty -> teardown removes, as before).
+
+Save X509 Voms Dir
+  ${v}=  Get Environment Variable  X509_VOMS_DIR  ${EMPTY}
+  Set Suite Variable  ${X509_VOMS_DIR_SAVED}  ${v}
+
+Restore X509 Voms Dir
+  IF  '${X509_VOMS_DIR_SAVED}' != '${EMPTY}'
+    Set Environment Variable  X509_VOMS_DIR  ${X509_VOMS_DIR_SAVED}
+  ELSE
+    Remove Environment Variable  X509_VOMS_DIR
+  END
+
+Save X509 Cert Dir
+  ${v}=  Get Environment Variable  X509_CERT_DIR  ${EMPTY}
+  Set Suite Variable  ${X509_CERT_DIR_SAVED}  ${v}
+
+Restore X509 Cert Dir
+  IF  '${X509_CERT_DIR_SAVED}' != '${EMPTY}'
+    Set Environment Variable  X509_CERT_DIR  ${X509_CERT_DIR_SAVED}
+  ELSE
+    Remove Environment Variable  X509_CERT_DIR
+  END
+
+Save Voms Userconf
+  ${v}=  Get Environment Variable  VOMS_USERCONF  ${EMPTY}
+  Set Suite Variable  ${VOMS_USERCONF_SAVED}  ${v}
+
+Restore Voms Userconf
+  IF  '${VOMS_USERCONF_SAVED}' != '${EMPTY}'
+    Set Environment Variable  VOMS_USERCONF  ${VOMS_USERCONF_SAVED}
+  ELSE
+    Remove Environment Variable  VOMS_USERCONF
+  END
 
